@@ -95,6 +95,31 @@ You can use this file to **validate** that your event model matches the official
 
 ---
 
+## 🔌 Integrating with the Event Modeling Toolkit
+
+The [`openapi.spec.json`](./openapi.spec.json) in this repository describes the local server API used by the [Nebulit Event Modeling Tooling](https://nebulit.de/eventmodeling-tooling).
+
+**Any server running on `http://localhost:3001` that implements this OpenAPI spec will automatically communicate with the Event Modeling Toolkit.**
+
+This means you can:
+- Build a custom local backend (Node, Python, Go, etc.) that serves the described endpoints
+- Use it to integrate your own storage, git workflow, or code generation pipeline
+- The toolkit will connect to it seamlessly — no additional configuration required
+
+Key endpoints the toolkit relies on:
+
+| Endpoint | Purpose |
+|----------|---------|
+| `GET /api/ping` | Health check / connection test |
+| `GET /api/slices` | Load slice data at a given git revision |
+| `POST /api/generate` | Persist slice and config files to disk |
+| `GET /api/slice-info` | Retrieve slices with status and specification metadata |
+| `GET /api/config` | Read server/repo configuration |
+| `GET /api/git` | Check git repository status |
+| `POST /api/git` | Stage and commit slice changes |
+
+---
+
 ## 🧰 Usage
 
 ### Validate a model file

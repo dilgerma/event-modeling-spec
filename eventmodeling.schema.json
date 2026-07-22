@@ -267,6 +267,7 @@
         "technicalAttribute": { "type": "boolean" },
         "generated": { "type": "boolean" },
         "idAttribute": { "type": "boolean" },
+        "pii": { "type": "boolean" },
         "schema": { "type": "string" },
         "cardinality": {
           "type": "string",
