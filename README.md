@@ -5,7 +5,7 @@ It defines the structure of event-modeled systems, including slices, commands, e
 
 🧩 **Schema file:** [`eventmodeling.schema.json`](./eventmodeling.schema.json)
 
-🔗 **Tooling:** [https://nebulit.de/eventmodeling-tooling](https://nebulit.de/eventmodeling-tooling)
+🔗 **Tooling:** [https://app.eventmodelers.ai](https://app.eventmodelers.ai)
 
 ---
 
@@ -16,7 +16,7 @@ It ensures consistent structure, validation, and interoperability between modeli
 
 The schema defines how each concept in an Event Model (like a *Slice*, *Command*, or *Event*) should be represented in JSON.
 
-This schema is used by the [Nebulit Event Modeling Tooling](https://nebulit.de/eventmodeling-tooling) to:
+This schema is used by the [Event Modelers Tooling](https://app.eventmodelers.ai) to:
 - validate event models created in the UI  
 - export and import complete models  
 - enable automation, prototype generation, and integration with downstream systems
@@ -95,31 +95,6 @@ You can use this file to **validate** that your event model matches the official
 
 ---
 
-## 🔌 Integrating with the Event Modeling Toolkit
-
-The [`openapi.spec.json`](./openapi.spec.json) in this repository describes the local server API used by the [Nebulit Event Modeling Tooling](https://nebulit.de/eventmodeling-tooling).
-
-**Any server running on `http://localhost:3001` that implements this OpenAPI spec will automatically communicate with the Event Modeling Toolkit.**
-
-This means you can:
-- Build a custom local backend (Node, Python, Go, etc.) that serves the described endpoints
-- Use it to integrate your own storage, git workflow, or code generation pipeline
-- The toolkit will connect to it seamlessly — no additional configuration required
-
-Key endpoints the toolkit relies on:
-
-| Endpoint | Purpose |
-|----------|---------|
-| `GET /api/ping` | Health check / connection test |
-| `GET /api/slices` | Load slice data at a given git revision |
-| `POST /api/generate` | Persist slice and config files to disk |
-| `GET /api/slice-info` | Retrieve slices with status and specification metadata |
-| `GET /api/config` | Read server/repo configuration |
-| `GET /api/git` | Check git repository status |
-| `POST /api/git` | Stage and commit slice changes |
-
----
-
 ## 🧰 Usage
 
 ### Validate a model file
@@ -140,23 +115,6 @@ my-model.json valid
 ```
 
 Otherwise, it will report structural issues.
-
----
-
-## 🧪 Integration with Nebulit Tooling
-
-This schema is directly integrated with the [Nebulit Event Modeling Tooling](https://nebulit.de/eventmodeling-tooling), which provides:
-
-- A visual modeling environment  
-- Automatic JSON validation  
-- Export/import of models conforming to this schema  
-- Live prototype generation  
-- Model consistency and dependency checks  
-
-You can use this schema as the foundation for:
-- Custom event modeling editors  
-- Automated tests validating your event models  
-- Code generators for events, commands, and projections  
 
 ---
 
@@ -182,10 +140,23 @@ If you use this schema in your tooling, integrations, or visual editors, feel fr
 
 ---
 
-## 🔗 Resources
+## 🔗 Links
 
-- **Official Tooling:** [https://nebulit.de/eventmodeling-tooling](https://nebulit.de/eventmodeling-tooling)  
-- **Event Modeling Website:** [https://eventmodeling.org](https://eventmodeling.org)  
+Event Modelers is a platform for designing AI-ready software through visual, executable Event Models — turning traditional user stories into event-driven blueprints that align business, engineering, and AI agents, and stay in sync between specification and implementation.
+
+- **Tooling:** [app.eventmodelers.ai](https://app.eventmodelers.ai)  
+- **Documentation:** [app.eventmodelers.ai/documentation](https://app.eventmodelers.ai/documentation)  
+- **Online Course:** [eventosourcingcourse.com](https://eventosourcingcourse.com)  
+- **Agentic Engineer Program:** [eventmodelers.ai/agentic-engineer-course](https://www.eventmodelers.ai/agentic-engineer-course/)
+- **Event Modeling Website:** [www.eventmodelers.ai](https://www.eventmodelers.ai)  
+- **Blog:** [eventmodelers.ai/docs/blog](https://www.eventmodelers.ai/docs/blog)  
+- **Videos:** [eventmodelers.ai/docs/basic-modeling-topics/videos](https://www.eventmodelers.ai/docs/basic-modeling-topics/videos)  
+- **Podcast:** [eventmodelers.ai/docs/podcast](https://www.eventmodelers.ai/docs/podcast)  
+- **Newsletter:** [newsletter.nebulit.de](https://newsletter.nebulit.de)  
+- **Use Cases:** [eventmodelers.ai/use-cases](https://www.eventmodelers.ai/use-cases)  
+- **Event Modeling Book:** [eventmodelers.ai/eventmodeling-book](https://www.eventmodelers.ai/eventmodeling-book)  
+- **Cheat Sheet:** [eventmodelers.ai/cheatsheet](https://www.eventmodelers.ai/cheatsheet)  
+- **Model Catalog:** [app.eventmodelers.ai/catalog](https://app.eventmodelers.ai/catalog)  
 - **JSON Schema Reference:** [https://json-schema.org/specification.html](https://json-schema.org/specification.html)
 
 ---
