@@ -17,15 +17,17 @@
         "id": { "type": "string" },
         "status": {
           "type": "string",
-          "enum": ["Created", "Done", "InProgress"]
+          "enum": ["Created", "Done", "InProgress", "Assigned", "Review", "Blocked", "Planned", "Informational"]
         },
         "index": { "type": "integer" },
         "title": { "type": "string" },
         "context": { "type": "string" },
         "sliceType": {
           "type": "string",
-          "enum": ["STATE_CHANGE", "STATE_VIEW", "AUTOMATION"]
+          "enum": ["STATE_CHANGE", "STATE_VIEW", "AUTOMATION", "TRANSLATION"]
         },
+        "assignee": { "type": "string" },
+        "ticketNumber": { "type": "string" },
         "commands": {
           "type": "array",
           "items": { "$ref": "#/$defs/Element" }
@@ -57,6 +59,10 @@
         "specifications": {
           "type": "array",
           "items": { "$ref": "#/$defs/Specification" }
+        },
+        "storylines": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Storyline" }
         },
         "actors": {
           "type": "array",
@@ -117,7 +123,9 @@
         "triggers": { "type": "array", "items": { "type": "string" } },
         "sketched": { "type": "boolean" },
         "prototype": { "type": "object" },
-        "listElement": { "type": "boolean" }
+        "listElement": { "type": "boolean" },
+        "linkedId": { "type": "string" },
+        "elementCopy": { "type": "boolean" }
       },
       "required": ["id", "title", "fields", "type", "dependencies"],
       "additionalProperties": false
@@ -212,9 +220,25 @@
       "type": "object",
       "properties": {
         "name": { "type": "string" },
-        "authRequired": { "type": "boolean" }
+        "authRequired": { "type": "boolean" },
+        "rolesRequired": { "type": "array", "items": { "type": "string" } },
+        "tags": { "type": "array", "items": { "type": "string" } }
       },
       "required": ["name", "authRequired"],
+      "additionalProperties": false
+    },
+
+    "Storyline": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "elements": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Element" }
+        }
+      },
+      "required": ["id", "title", "elements"],
       "additionalProperties": false
     },
 
@@ -249,7 +273,8 @@
             "Date",
             "DateTime",
             "UUID",
-            "Int"
+            "Int",
+            "Number"
           ]
         },
         "example": {
