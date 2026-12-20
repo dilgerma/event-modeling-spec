@@ -5,6 +5,11 @@
     "slices": {
       "type": "array",
       "items": { "$ref": "#/$defs/Slice" }
+    },
+    "chapters": {
+      "type": "array",
+      "description": "Chapter-level data shared by all slices of a chapter; a slice points to its entry by chapterId.",
+      "items": { "$ref": "#/$defs/Chapter" }
     }
   },
   "required": ["slices"],
@@ -17,7 +22,7 @@
         "id": { "type": "string" },
         "status": {
           "type": "string",
-          "enum": ["Created", "Done", "InProgress", "Assigned", "Review", "Blocked", "Planned", "Informational"]
+          "enum": ["Created", "Ready", "Done", "InProgress", "Assigned", "Review", "Blocked", "Waiting", "Planned", "Informational"]
         },
         "index": { "type": "integer" },
         "title": { "type": "string" },
@@ -28,6 +33,19 @@
         },
         "assignee": { "type": "string" },
         "ticketNumber": { "type": "string" },
+        "description": { "type": "string", "description": "Slice documentation (markdown)." },
+        "features": { "type": "array", "items": { "type": "string" }, "description": "Feature names grouping the slice across chapters." },
+        "chapter": { "type": "string", "description": "Chapter title." },
+        "chapterId": { "type": "string", "description": "Key into the top-level chapters array (chapter titles are not unique)." },
+        "comments": { "type": "array", "items": { "type": "string" } },
+        "notes": { "type": "array", "items": { "type": "string" }, "description": "Free-form markdown notes placed in the slice." },
+        "codeGen": { "$ref": "#/$defs/CodeGenPrompts" },
+        "interactionModel": { "$ref": "#/$defs/InteractionModel" },
+        "fieldTags": {
+          "type": "object",
+          "description": "Definitions of the Field Tags used by this slice's fields, by tag name. Left out when none are used.",
+          "additionalProperties": { "$ref": "#/$defs/FieldTag" }
+        },
         "commands": {
           "type": "array",
           "items": { "$ref": "#/$defs/Element" }
@@ -125,7 +143,11 @@
         "prototype": { "type": "object" },
         "listElement": { "type": "boolean" },
         "linkedId": { "type": "string" },
-        "elementCopy": { "type": "boolean" }
+        "elementCopy": { "type": "boolean" },
+        "lane": { "type": "string" },
+        "elementContext": { "type": "string" },
+        "todoList": { "type": "boolean" },
+        "comments": { "type": "array", "items": { "type": "string" } }
       },
       "required": ["id", "title", "fields", "type", "dependencies"],
       "additionalProperties": false
@@ -179,7 +201,16 @@
           "type": "array",
           "items": { "$ref": "#/$defs/Comment" }
         },
-        "linkedId": { "type": "string" }
+        "linkedId": { "type": "string" },
+        "chapter": { "type": "string" },
+        "expectEmptyList": { "type": "boolean" },
+        "examples": { "type": "array", "items": { "type": "object" } },
+        "contextNote": { "type": "string", "description": "Markdown background for the scenario." },
+        "context": {
+          "type": "array",
+          "description": "READMODEL steps the command decides against.",
+          "items": { "$ref": "#/$defs/SpecificationStep" }
+        }
       },
       "required": ["id", "title", "given", "when", "then", "linkedId"],
       "additionalProperties": false
@@ -203,7 +234,9 @@
           "items": { "$ref": "#/$defs/Field" }
         },
         "linkedId": { "type": "string" },
-        "expectEmptyList": { "type": "boolean" }
+        "expectEmptyList": { "type": "boolean" },
+        "exampleMode": { "type": "string" },
+        "description": { "type": "string" }
       },
       "required": ["title", "id", "type"],
       "additionalProperties": false
@@ -219,7 +252,9 @@
     "Actor": {
       "type": "object",
       "properties": {
+        "id": { "type": "string" },
         "name": { "type": "string" },
+        "roles": { "type": "array", "items": { "type": "string" } },
         "authRequired": { "type": "boolean" },
         "rolesRequired": { "type": "array", "items": { "type": "string" } },
         "tags": { "type": "array", "items": { "type": "string" } }
@@ -257,6 +292,161 @@
       "additionalProperties": false
     },
 
+    "Chapter": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string", "description": "Chapter info (markdown)." },
+        "ticketNumber": { "type": "string" },
+        "lanes": { "type": "array", "items": { "$ref": "#/$defs/ChapterLane" } }
+      },
+      "required": ["id", "title", "lanes"],
+      "additionalProperties": false
+    },
+
+    "ChapterLane": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "type": { "type": "string" },
+        "description": { "type": "string" }
+      },
+      "required": ["id", "label", "type"],
+      "additionalProperties": false
+    },
+
+    "CodeGenPrompts": {
+      "type": "object",
+      "properties": {
+        "backendPrompts": { "type": "array", "items": { "type": "string" } },
+        "uiPrompts": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+
+    "InteractionLink": {
+      "type": "object",
+      "properties": { "id": { "type": "string" }, "title": { "type": "string" } },
+      "required": ["id", "title"],
+      "additionalProperties": false
+    },
+
+    "InteractionItem": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "kind": { "type": "string", "description": "open-modal, submit, navigate, select-item, filter / modal-opened, navigated, component-updated, selection-changed; absent for a custom item." },
+        "description": { "type": "string" },
+        "fields": { "type": "array", "items": { "type": "string" } },
+        "roles": { "type": "array", "items": { "type": "string" } },
+        "page": { "type": "integer", "description": "0-based page of the linked multi-page screen." },
+        "marks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": { "id": { "type": "string" }, "name": { "type": "string" } },
+            "required": ["id", "name"],
+            "additionalProperties": false
+          }
+        },
+        "condition": { "type": "string" },
+        "field": { "type": "string" },
+        "command": { "$ref": "#/$defs/InteractionLink" },
+        "readModels": { "type": "array", "items": { "$ref": "#/$defs/InteractionLink" } },
+        "screens": { "type": "array", "items": { "$ref": "#/$defs/InteractionLink" } }
+      },
+      "required": ["title"],
+      "additionalProperties": false
+    },
+
+    "InteractionStep": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "phase": { "type": "string", "enum": ["pre"] },
+        "command": { "$ref": "#/$defs/InteractionItem" },
+        "events": { "type": "array", "items": { "$ref": "#/$defs/InteractionItem" } }
+      },
+      "required": ["events"],
+      "additionalProperties": false
+    },
+
+    "InteractionModel": {
+      "type": "object",
+      "properties": {
+        "steps": { "type": "array", "items": { "$ref": "#/$defs/InteractionStep" } },
+        "screen": {
+          "type": "object",
+          "properties": {
+            "readModel": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string" },
+                "title": { "type": "string" },
+                "endpoint": { "type": "string" },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": { "name": { "type": "string" }, "type": { "type": "string" } },
+                    "required": ["name"],
+                    "additionalProperties": false
+                  }
+                },
+                "outcomes": {
+                  "type": "array",
+                  "items": { "type": "string", "enum": ["loaded", "unauthenticated", "forbidden", "invalidFilters", "failed"] }
+                }
+              },
+              "required": ["id", "title", "fields", "outcomes"],
+              "additionalProperties": false
+            },
+            "filters": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "title": { "type": "string" },
+                  "fields": { "type": "array", "items": { "type": "string" } }
+                },
+                "required": ["title"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": ["filters"],
+          "additionalProperties": false
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "title": { "type": "string" },
+              "endpoint": { "type": "string" },
+              "resultEvents": { "type": "array", "items": { "$ref": "#/$defs/InteractionLink" } }
+            },
+            "required": ["id", "title", "resultEvents"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["steps"],
+      "additionalProperties": false
+    },
+
+    "FieldTag": {
+      "type": "object",
+      "properties": {
+        "values": { "type": "array", "items": { "type": "string" } },
+        "enumeration": { "type": "boolean", "description": "true = the field accepts only one of values (closed value list)." }
+      },
+      "required": ["values", "enumeration"],
+      "additionalProperties": false
+    },
     "Field": {
       "type": "object",
       "properties": {
@@ -293,7 +483,16 @@
         "generated": { "type": "boolean" },
         "idAttribute": { "type": "boolean" },
         "pii": { "type": "boolean" },
-        "schema": { "type": "string" },
+        "showAttributes": { "type": "boolean" },
+        "query": { "type": "boolean" },
+        "edited": { "type": "boolean" },
+        "tag": { "type": "boolean" },
+        "schema": { "type": "string", "description": "Schema reference of the field, passed through unchanged." },
+        "fieldTags": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Names of the Field Tags assigned to the field; the definitions are in the slice's fieldTags. Tags that no longer exist are left out, and so is the key when none remain."
+        },
         "cardinality": {
           "type": "string",
           "enum": ["List", "Single"]
